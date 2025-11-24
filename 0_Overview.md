@@ -65,7 +65,8 @@ This phase focuses on creating an agent that uses an LLM to write and execute Py
       llm,
       df,
       verbose=True,
-      allow_dangerous_code=True
+      allow_dangerous_code=True,
+      handle_parsing_errors=True
   )
   ```
 
