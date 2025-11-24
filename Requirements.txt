@@ -1,0 +1,10 @@
+Core Libraries
+
+pandas
+numpy
+matplotlib
+
+LLM and Agent Framework
+
+langchain
+openai
