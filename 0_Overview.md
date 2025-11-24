@@ -154,36 +154,4 @@ Agent produces valid `matplotlib` code and displays the chart.
 ---
 
 # **Phase 4: Documentation and Conclusion**
-
----
-
-## **Step 8: Document the Agent’s Performance**
-
-Your final report should include:
-
-### ✔ ReAct Loop Examples
-
-Capture 3–5 interactions showing:
-
-* Thought
-* Action
-* Observation
-
-This demonstrates reasoning abilities.
-
-### ✔ Tools Used
-
-Document agent tools such as:
-
-* Python REPL / `PythonAstREPLTool`
-* Dataframe access tools
-
-### ✔ Prompt Engineering Decisions
-
-Explain modifications to:
-
-* System prompt
-* Output formatting rules
-* Role instructions
-
-And how they improved agent accuracy.
+Write a comprehensive report on the project. 
