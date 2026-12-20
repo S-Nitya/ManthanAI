@@ -81,7 +81,7 @@ def local(df, question, previous):
         or agg
         or has("pie|bar|line|group|by|compare")
         or follow
-        and measures
+        and (measures or dims or n)
     ):
         raise ValueError(
             "Try “Summarize this dataset” or name a measure and grouping column."
@@ -100,6 +100,8 @@ def local(df, question, previous):
                     if g == c:
                         g = None
                     break
+    if order and not g and has("by|categories|products|regions|states"):
+        raise ValueError("Name an existing grouping column.")
     if order and not g and not m:
         raise ValueError("Name a group such as Category.")
     if agg and not g and not m and agg != "count":

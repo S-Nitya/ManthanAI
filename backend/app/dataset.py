@@ -48,7 +48,18 @@ def read(data, name):
                     ws = wb.worksheets[0]
                     if (ws.max_row or 0) > ROWS + 1 or (ws.max_column or 0) > COLS:
                         raise ValueError
-                    headers = next(ws.values)
+                    # Read only actual cells. Stop before allocating a sparse, oversized grid.
+                    ws.reset_dimensions()
+                    values = ws.values
+                    headers = next(values)
+                    if len(headers) > COLS:
+                        raise ValueError
+                    rows = []
+                    for row in values:
+                        if len(rows) >= ROWS or len(row) > len(headers):
+                            raise ValueError
+                        rows.append(row)
+                    df = pd.DataFrame(rows, columns=headers)
                 finally:
                     wb.close()
             else:
@@ -60,11 +71,9 @@ def read(data, name):
                 sheet = book.sheet_by_index(0)
                 headers = sheet.row_values(0)
                 book.release_resources()
-            df = pd.read_excel(
-                io.BytesIO(data),
-                nrows=ROWS + 1,
-                engine="openpyxl" if ext == "xlsx" else "xlrd",
-            )
+                if len(headers) > COLS or sheet.nrows > ROWS + 1:
+                    raise ValueError
+                df = pd.read_excel(io.BytesIO(data), nrows=ROWS + 1, engine="xlrd")
         else:
             raise HTTPException(415, "Use a CSV, XLSX or XLS file.")
     except HTTPException:
@@ -94,6 +103,9 @@ def read(data, name):
             422, "Use 1–50,000 rows, up to 60 columns and 20 MiB in memory."
         )
     df.columns = names
+    for column in df.select_dtypes(include="object"):
+        if df[column].astype(str).str.len().max() > 4096:
+            raise HTTPException(422, "Shorten text cells to 4,096 characters or fewer.")
     return df.replace([np.inf, -np.inf], np.nan)
 
 

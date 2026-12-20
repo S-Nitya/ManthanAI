@@ -102,3 +102,49 @@ class TestFlow(unittest.TestCase):
         self.assertEqual(
             self.client.get("/dataset", headers=self.headers).status_code, 401
         )
+
+    def test_dataset_isolation(self):
+        self.upload()
+        first = self.headers
+        self.ask("Top 5 categories by sales")
+        self.df = self.df.head(2)
+        self.upload()
+        self.assertEqual(self.client.get("/dataset", headers=first).json()["rows"], 7)
+        self.assertEqual(
+            self.client.get("/dataset", headers=self.headers).json()["rows"], 2
+        )
+        self.assertEqual(
+            self.client.post(
+                "/chat", json={"question": "Now bottom 2"}, headers=self.headers
+            ).status_code,
+            422,
+        )
+        self.assertEqual(self.client.delete("/dataset", headers=first).status_code, 200)
+        self.assertEqual(self.client.get("/dataset", headers=first).status_code, 401)
+        self.assertEqual(
+            self.client.get("/statistics", headers=self.headers).status_code, 200
+        )
+
+    def test_original_notebook(self):
+        self.upload()
+        self.assertEqual(
+            self.ask("What is the total sum of the Sales column?")["table"][0][
+                "Sum of Sales"
+            ],
+            301,
+        )
+        self.assertEqual(
+            self.ask("Which region has the most customer orders (row count)?")["table"][
+                0
+            ]["Rows"],
+            4,
+        )
+        self.assertEqual(
+            self.ask("Which category generates the highest revenue?")["table"][0][
+                "Category"
+            ],
+            "Books",
+        )
+        self.assertEqual(
+            self.ask("What about profit instead?")["table"][0]["Sum of Profit"], 6
+        )
