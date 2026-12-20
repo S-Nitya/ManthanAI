@@ -29,7 +29,10 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
 
     def shot(name):
         if os.getenv("CAPTURE"):
-            page.screenshot(path=str(Path(os.environ["CAPTURE"]) / (name + ".png")))
+            page.screenshot(
+                full_page=name in ["restaurant", "analyst", "mobile"],
+                path=str(Path(os.environ["CAPTURE"]) / (name + ".png")),
+            )
 
     def ask(q):
         page.get_by_label("Question", exact=True).fill(q)
@@ -40,7 +43,11 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     page.get_by_text("Explore sample data").click()
     expect(page.get_by_text("244", exact=True).first).to_be_visible()
     shot("dashboard")
-    print("Sample dashboard OK")
+    page.get_by_text("Ask AI Analyst").click()
+    ask("Show the top 3 days by bill")
+    expect(page.locator(".barlayer .point")).to_have_count(3)
+    shot("restaurant")
+    print("Sample dashboard and chart OK")
     df = pd.DataFrame(
         dict(
             Category=[
@@ -67,7 +74,9 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
         expect(page.get_by_text("Replace file")).to_be_visible()
         page.locator("input[type=file]").set_input_files(path)
         expect(page.get_by_text(path.name, exact=True)).to_be_visible()
-        expect(page.get_by_text("1 missing values", exact=False)).to_be_visible()
+        expect(
+            page.get_by_text("1 missing value across 1 column", exact=False)
+        ).to_be_visible()
         fit()
         page.get_by_text("Ask AI Analyst").click()
         expect(page.get_by_text("What would you like to know?")).to_be_visible()
@@ -82,6 +91,19 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
         expect(page.locator("article").first.locator("tbody tr")).to_have_count(2)
         expect(page.locator("article tbody tr").first).to_have_text("Garden6")
         go("/visualizations")
+        if extension == "csv":
+            for name, selector in [
+                ("Bar", ".barlayer .point"),
+                ("Line", ".scatterlayer .trace"),
+                ("Pie", ".pielayer .slice"),
+                ("Histogram", ".barlayer .point"),
+                ("Scatter", ".scatterlayer .point"),
+            ]:
+                page.get_by_role("button", name=name, exact=True).click()
+                page.get_by_text("Create chart").click()
+                expect(page.locator(selector).first).to_be_attached()
+                fit()
+                print(name, "OK")
         page.get_by_text("Heatmap").click()
         page.get_by_text("Create chart").click()
         expect(page.locator(".heatmaplayer image")).to_have_count(1)

@@ -11,14 +11,17 @@ export function Analyst({ data, token }: { data: Overview; token: string }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const dim =
-    data.columns.find((c) => /^category$/i.test(c)) ||
-    data.columns.find((c) => !data.numeric.includes(c));
+    data.columns.find((c) =>
+      /^(category|day|region|product|department)$/i.test(c),
+    ) || data.columns.find((c) => !data.numeric.includes(c));
   const metric =
     data.numeric.find((c) => /^sales$/i.test(c)) || data.numeric[0];
   const hints = [
     "Summarize this dataset",
     "Find missing values",
-    ...(dim ? ["Show top 5 " + dim + (metric ? " by " + metric : "")] : []),
+    ...(dim
+      ? [metric ? "Total " + metric + " by " + dim : "Count rows by " + dim]
+      : []),
     ...(data.numeric.length > 1 ? ["Show correlations"] : []),
   ];
   async function ask(question: string) {

@@ -26,8 +26,10 @@ export function Dashboard({ data: d }: { data: Overview }) {
             <ShieldCheck /> Data quality
           </h3>
           <p>
-            {d.missing.toLocaleString()} missing values across {missing.length}{" "}
-            columns · {d.duplicates} duplicate rows
+            {d.missing.toLocaleString()} missing{" "}
+            {d.missing === 1 ? "value" : "values"} across {missing.length}{" "}
+            {missing.length === 1 ? "column" : "columns"} · {d.duplicates}{" "}
+            duplicate {d.duplicates === 1 ? "row" : "rows"}
           </p>
           {missing.length > 0 && (
             <p className="caption">

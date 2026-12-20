@@ -12,7 +12,11 @@ export function Visualizations({
   const [type, setType] = useState("Bar"),
     [agg, setAgg] = useState(data.numeric.length ? "sum" : "count");
   const [x, setX] = useState(
-      data.columns.find((c) => !data.numeric.includes(c)) || data.columns[0],
+      data.columns.find((c) =>
+        /^(category|day|region|product|department)$/i.test(c),
+      ) ||
+        data.columns.find((c) => !data.numeric.includes(c)) ||
+        data.columns[0],
     ),
     [y, setY] = useState(data.numeric[0]),
     [sx, setSx] = useState(data.numeric[1]);

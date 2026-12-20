@@ -99,7 +99,9 @@ export default function Home() {
         <nav className="hidden md:flex gap-9 text-sm font-medium">
           <a href="#features">Features</a>
           <a href="#how">How it works</a>
-          <a href={repo}>GitHub ↗</a>
+          <a href={repo}>
+            GitHub <ArrowUpRight size={15} className="inline" />
+          </a>
         </nav>
         <Button asChild>
           <Link href="/dashboard">
@@ -185,7 +187,9 @@ export default function Home() {
       <footer className="wrap flex flex-wrap gap-5 items-center justify-between py-9">
         <Brand />
         <small>Your Data. Your Questions. Intelligent Insights.</small>
-        <a href={repo}>GitHub ↗</a>
+        <a href={repo}>
+          GitHub <ArrowUpRight size={15} className="inline" />
+        </a>
       </footer>
     </main>
   );

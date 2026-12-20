@@ -18,7 +18,9 @@ def plot(trace, title, x="", y=""):
     fig = go.Figure(
         trace,
         layout=dict(
-            template=None,
+            template="none",
+            plot_bgcolor="#FFFCF6",
+            paper_bgcolor="#FFFFFF",
             title_text=escape(title),
             colorway=colors,
             xaxis_title=escape(x),
@@ -181,5 +183,16 @@ def analyze(df, p):
             trace = go.Bar(
                 x=x, y=y, marker_color=[colors[i % len(colors)] for i in range(len(y))]
             )
-        answer = f'{values.index[0]} ranks first by {label.lower()} ({y[0]:,.2f}) in {"ascending" if p.ascending else "descending"} order. Showing {len(y)} groups.'
+        position = "lowest" if p.ascending else "highest"
+        measure = {
+            "sum": "total",
+            "count": "row count",
+            "mean": "average",
+            "max": "maximum",
+            "min": "minimum",
+            "median": "median",
+        }[a]
+        if a != "count":
+            measure += " " + m
+        answer = f"{values.index[0]} ranks first with the {position} {measure} ({y[0]:,.2f}). Showing {len(y)} of {len(groups)} groups."
     return result(answer, table, plot(trace, title, g, label))
