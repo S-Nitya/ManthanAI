@@ -4,9 +4,9 @@
 
 Upload a spreadsheet, ask a question, and check the answer against the table and interactive chart. Start with **Explore sample data** to try the 244 restaurant bills bundled with the app.
 
-[Deploy the API on Render](https://dashboard.render.com/blueprint/new?repo=https://github.com/S-Nitya/ManthanAI) · [Import the UI on Vercel](https://vercel.com/new) · [Original notebook](ManthanAI.ipynb)
+[Live API documentation](https://manthanai-api.onrender.com/docs) · [Health check](https://manthanai-api.onrender.com/health) · [Original notebook](ManthanAI.ipynb)
 
-These are setup links. Public application URLs are pending hosting sign-in.
+The Render API is running with the local Pandas planner. The Vercel web interface is pending deployment.
 
 ![ManthanAI landing page with calculated restaurant data](docs/landing.webp)
 
