@@ -2,3 +2,12 @@ ManthanAI - Project Report.docx
 ManthanAI - Project Report.pdf
 Superstore_Dataset.csv
 OpenAI_API_Key.txt
+.env*
+!.env.example
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.next/
+*.tsbuildinfo
+.vercel/
