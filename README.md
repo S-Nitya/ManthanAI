@@ -6,7 +6,7 @@ Upload a spreadsheet, ask a question, and check the answer against the table and
 
 [Live API documentation](https://manthanai-api.onrender.com/docs) · [Health check](https://manthanai-api.onrender.com/health) · [Original notebook](ManthanAI.ipynb)
 
-The Render API is running with the local Pandas planner. The Vercel web interface is pending deployment.
+[Open the live demo](https://manthanai-quy2.onrender.com/) on Render. The public API uses the local Pandas planner. If the API is asleep, allow it to start and retry the sample.
 
 ![ManthanAI landing page with calculated restaurant data](docs/landing.webp)
 
@@ -94,12 +94,17 @@ python tests/browser.py
 
 The browser test checks all six chart types and uploads generated CSV and XLSX fixtures with known totals, checks the ranked table and bars, follows up with the bottom two groups, visits the chart builder and returns to the conversation. The fixture is used only for tests.
 
-## Deploy from main
+## Deploy from main on Render
 
-1. Import the existing repository on [Vercel](https://vercel.com/new). Select `main` as production branch, Next.js and root directory `frontend`. Note the assigned production origin.
-2. In [Render Blueprints](https://dashboard.render.com/blueprints), connect this repository on `main`. [render.yaml](render.yaml) specifies the free web service, `backend` root, Python build, health path and single worker. Set `FRONTEND_ORIGIN` to the exact Vercel origin without a trailing slash and enter `OPENAI_API_KEY` as a secret. For a keyless deployment omit the key entry. Set a provider budget before enabling paid inference. The app caps chat at 30 requests per minute across this worker. Add per-client rate limiting before advertising a high-traffic public endpoint.
-3. Set the Vercel production variable `NEXT_PUBLIC_API_URL` to the Render HTTPS origin without a trailing slash. Redeploy the frontend so Next.js includes it at build time. Never set an OpenAI key on Vercel.
-4. Check the Render `/health` endpoint, then test all four routes. Run the CSV and Excel walkthrough, confirm the **OpenAI + Pandas** badge and verify a follow-up. The health flag indicates key presence only. A sleeping service may take time to start.
+1. Use the free Python web service described in [render.yaml](render.yaml) for the API. Omit OPENAI_API_KEY for local mode. Keep provider keys on the backend only.
+2. Create a Static Site from main with root directory `frontend` and publish directory `out`. Use the following build command, substituting your API origin if needed.
+
+   ```sh
+   npm ci && npm run check && STATIC_EXPORT=true NEXT_PUBLIC_API_URL=https://manthanai-api.onrender.com npm run build
+   ```
+
+3. On the backend set `FRONTEND_ORIGIN` to the exact static site origin (currently `https://manthanai-quy2.onrender.com`) and redeploy. Rebuild the frontend after changing the API URL.
+4. Check `/health`, open the sample and verify both rankings above. The public demo uses local mode with `ai: false`. The app caps chat at 30 requests per minute across the worker. Add per-client rate limiting before advertising a high-traffic public endpoint.
 
 The sample CSV uses the Tips dataset bundled with Plotly Express, with renamed headers. The landing preview computes its statistics from [the same file](frontend/public/restaurant.csv).
 
